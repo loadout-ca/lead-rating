@@ -1,0 +1,140 @@
+<%= form_with model: lead, local: true, class: "lead-form" do |f| %>
+  <% if lead.errors.any? %>
+    <div class="alert alert-error">
+      <h3><%= pluralize(lead.errors.count, "error") %> prohibited this lead from being saved:</h3>
+      <ul>
+        <% lead.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- Company Information -->
+  <fieldset class="form-section">
+    <legend>Company Information</legend>
+    
+    <div class="form-group">
+      <%= f.label :company_name %>
+      <%= f.text_field :company_name, required: true, class: "form-input" %>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :industry %>
+        <%= f.text_field :industry, class: "form-input" %>
+      </div>
+      <div class="form-group">
+        <%= f.label :location %>
+        <%= f.text_field :location, placeholder: "City, Country", class: "form-input" %>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :website %>
+        <%= f.url_field :website, placeholder: "https://example.com", class: "form-input" %>
+      </div>
+      <div class="form-group">
+        <%= f.label :country %>
+        <%= f.text_field :country, class: "form-input" %>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- Contact Information -->
+  <fieldset class="form-section">
+    <legend>Contact Information</legend>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :contact_first_name %>
+        <%= f.text_field :contact_first_name, class: "form-input" %>
+      </div>
+      <div class="form-group">
+        <%= f.label :contact_last_name %>
+        <%= f.text_field :contact_last_name, class: "form-input" %>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :contact_email %>
+        <%= f.email_field :contact_email, required: true, class: "form-input" %>
+      </div>
+      <div class="form-group">
+        <%= f.label :contact_title %>
+        <%= f.text_field :contact_title, class: "form-input" %>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :contact_phone %>
+        <%= f.telephone_field :contact_phone, class: "form-input" %>
+      </div>
+      <div class="form-group">
+        <%= f.label :contact_linkedin %>
+        <%= f.url_field :contact_linkedin, placeholder: "https://linkedin.com/in/...", class: "form-input" %>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- Lead Status -->
+  <fieldset class="form-section">
+    <legend>Lead Status & Rating</legend>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :status %>
+        <%= f.select :status, 
+            LeadRating::Lead.statuses.keys.map { |s| [s.titleize, s] },
+            {},
+            class: "form-select" %>
+      </div>
+      <div class="form-group">
+        <%= f.label :temperature %>
+        <%= f.select :temperature,
+            LeadRating::Lead.temperatures.keys.map { |t| ["#{t.humanize} (#{LeadRating::Lead.new(temperature: t).temperature_emoji})", t] },
+            { prompt: "Select temperature..." },
+            class: "form-select" %>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :source %>
+        <%= f.text_field :source, placeholder: "e.g., LinkedIn, Google, Referral", class: "form-input" %>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :tags %>
+      <%= f.text_field :tags, placeholder: "Comma-separated tags", class: "form-input" %>
+    </div>
+  </fieldset>
+
+  <!-- Additional Info -->
+  <fieldset class="form-section">
+    <legend>Additional Information</legend>
+    
+    <div class="form-group">
+      <%= f.label :notes %>
+      <%= f.text_area :notes, rows: 4, placeholder: "Any notes about this lead...", class: "form-textarea" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :archived %>
+      <div class="checkbox-group">
+        <%= f.check_box :archived, {}, 'true', 'false' %>
+        <span class="checkbox-label">Archive this lead</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- Form Actions -->
+  <div class="form-actions">
+    <%= link_to "Cancel", leads_path, class: "btn btn-ghost" %>
+    <%= f.submit class: "btn btn-primary" %>
+  </div>
+<% end %>

@@ -1,0 +1,10 @@
+<div class="lead-rating-container">
+  <div class="lead-rating-header">
+    <h1>Edit Lead: <%= @lead.company_name %></h1>
+    <%= link_to "← Back to Lead", lead_path(@lead), class: "btn btn-ghost" %>
+  </div>
+
+  <div class="lead-rating-form-wrapper">
+    <%= render "form", lead: @lead %>
+  </div>
+</div>

@@ -1,0 +1,135 @@
+<div class="lead-rating-container">
+  <div class="lead-rating-header">
+    <h1>Sales Leads</h1>
+    <%= link_to "New Lead", new_lead_path, class: "btn btn-primary" %>
+  </div>
+
+  <!-- Stats -->
+  <div class="lead-rating-stats">
+    <div class="stat-card">
+      <div class="stat-label">Total</div>
+      <div class="stat-value"><%= @stats[:total] %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">🔥 Hot</div>
+      <div class="stat-value"><%= @stats[:hot] %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">☀️ Warm</div>
+      <div class="stat-value"><%= @stats[:warm] %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">🌤️ Cool</div>
+      <div class="stat-value"><%= @stats[:cool] %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">🧊 Cold</div>
+      <div class="stat-value"><%= @stats[:cold] %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">❄️ Ice Cold</div>
+      <div class="stat-value"><%= @stats[:ice_cold] %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Archived</div>
+      <div class="stat-value"><%= @stats[:archived] %></div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="lead-rating-filters">
+    <%= form_with url: leads_path, method: :get, local: true, class: "filter-form" do |f| %>
+      <div class="filter-group">
+        <%= f.search_field :search, placeholder: "Search leads...", value: params[:search], class: "filter-input" %>
+      </div>
+      
+      <div class="filter-group">
+        <%= f.select :temperature, 
+            options_for_select(
+              [["All Temperatures", ""], ["🔥 Hot", "hot"], ["☀️ Warm", "warm"], 
+               ["🌤️ Cool", "cool"], ["🧊 Cold", "cold"], ["❄️ Ice Cold", "ice_cold"]],
+              params[:temperature]
+            ),
+            {},
+            class: "filter-select" %>
+      </div>
+
+      <div class="filter-group">
+        <%= f.select :status,
+            options_for_select(
+              [["All Statuses", ""], ["New", "new"], ["Contacted", "contacted"],
+               ["Responded", "responded"], ["Qualified", "qualified"], ["Lost", "lost"]],
+              params[:status]
+            ),
+            {},
+            class: "filter-select" %>
+      </div>
+
+      <div class="filter-group">
+        <%= f.select :archived,
+            options_for_select(
+              [["All Leads", ""], ["Active", "false"], ["Archived", "true"]],
+              params[:archived]
+            ),
+            {},
+            class: "filter-select" %>
+      </div>
+
+      <%= f.submit "Filter", class: "btn btn-secondary" %>
+      <%= link_to "Clear", leads_path, class: "btn btn-ghost" %>
+    <% end %>
+  </div>
+
+  <!-- Leads Table -->
+  <div class="lead-rating-table-wrapper">
+    <table class="lead-rating-table">
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Contact</th>
+          <th>Email</th>
+          <th>Temperature</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @leads.each do |lead| %>
+          <tr class="<%= 'archived' if lead.archived? %>">
+            <td><strong><%= link_to lead.company_name, lead_path(lead) %></strong></td>
+            <td><%= lead.contact_name %></td>
+            <td>
+              <% if lead.contact_email.present? %>
+                <a href="mailto:<%= lead.contact_email %>"><%= lead.contact_email %></a>
+              <% else %>
+                <span class="text-muted">—</span>
+              <% end %>
+            </td>
+            <td>
+              <span class="lead-rating-temp-badge <%= lead.temperature_badge_class %>">
+                <%= lead.temperature_emoji %> <%= lead.temperature.humanize %>
+              </span>
+            </td>
+            <td>
+              <span class="lead-rating-status-badge status-<%= lead.status %>">
+                <%= lead.status.humanize %>
+              </span>
+            </td>
+            <td><%= time_ago_in_words(lead.created_at) %> ago</td>
+            <td class="actions">
+              <%= link_to "View", lead_path(lead), class: "btn btn-sm btn-ghost" %>
+              <%= link_to "Edit", edit_lead_path(lead), class: "btn btn-sm btn-secondary" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if @leads.respond_to?(:total_pages) %>
+    <div class="pagination">
+      <%= paginate @leads %>
+    </div>
+  <% end %>
+</div>
